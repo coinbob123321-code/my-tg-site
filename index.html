@@ -96,9 +96,6 @@ main{padding:14px 16px calc(var(--navh) + 28px + env(safe-area-inset-bottom))}ma
 const $ = id => document.getElementById(id);
 const TG = window.Telegram?.WebApp, TGU = TG?.initDataUnsafe?.user;
 try { TG?.ready(); TG?.expand(); TG?.setHeaderColor?.('#112229'); TG?.setBackgroundColor?.('#0d1b22'); } catch {}
-const API_BASE = 'https://my-peargram-bot.duckdns.org';
-const API_GIVEAWAYS = API_BASE + '/giveaways';
-const API_LEADERBOARD = API_BASE + '/leaderboard';
 const STORAGE = 'gramup-v3', MAX = 999999999, DAY = 864e5;
 const MIN_WD = 100;
 const PR = {
@@ -145,7 +142,7 @@ function load(){
   return t;
  }catch{return fresh()}
 }
-let state=load(),screen='games',caseView='free',round=null,frame=0,toastTimer=0,storageOK=true,elapsed=0,wheelAngle=0,wheelBusy=false,wheelAnimTimer=0,cloudT=0,lb=null,cid=0,giveawaysList=[],giveawaysLoaded=0;
+let state=load(),screen='games',caseView='free',round=null,frame=0,toastTimer=0,storageOK=true,elapsed=0,wheelAngle=0,wheelBusy=false,wheelAnimTimer=0,cloudT=0,cid=0;
 let upBet=0,upX=2,upAngle=0,upBusy=false,upRes=null,invSort='new',result={},audio,mus=null,rk3d=null,crashConfig={bet:25,auto:''};
 const CHIPS=[1.5,2,3,5,10];
 const motionOn=()=>state.profile.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,19 +150,6 @@ function pack(){const g={};state.items.forEach(i=>g[i.gift]=(g[i.gift]||0)+1);co
 function unpack(str){try{const d=JSON.parse(str);if(!d||!(d.t>state.t)||!Number.isSafeInteger(d.b)||d.b<0||d.b>MAX)return false;state.t=d.t;state.balance=d.b;state.items=[];state.next=1;for(const [g,n] of Object.entries(d.g||{}))if(isGift(g))for(let k=0;k<Math.min(Number(n)||0,2000);k++)addGift(g);state.wheelAt=Number(d.w)||0;state.freeAt=Number(d.f)||0;state.codeUsed=!!d.c;if(Array.isArray(d.u))state.used=Array.from(new Set(state.used.concat(d.u.filter(x=>typeof x==='string'&&x.length<=64)))).slice(-50);if(Array.isArray(d.s))state.stats={rounds:d.s[0]|0,wins:d.s[1]|0,best:d.s[2]|0};state.profile.name=String(d.n||state.profile.name).slice(0,24);if(Array.isArray(d.m)){state.profile.music=!!d.m[0];state.profile.sound=!!d.m[1];state.profile.motion=!!d.m[2];state.profile.fast=!!d.m[3]}return true}catch{return false}}
 function flush(){clearTimeout(cloudT);try{TG?.CloudStorage?.setItem('gu3',pack())}catch{}}
 function save(){state.t=Date.now();try{localStorage.setItem(STORAGE,JSON.stringify(state));storageOK=true}catch{storageOK=false}clearTimeout(cloudT);cloudT=setTimeout(flush,700)}
-function pushScore(){
-  if(TG && TG.sendData){
-    try{TG.sendData(JSON.stringify({a:'score',name:state.profile.name,score:state.balance}))}catch{}
-  }
-}
-async function lbLoad(){
-  try{
-    const r=await fetch(API_LEADERBOARD,{cache:'no-store'});
-    if(!r.ok) throw 0;
-    lb=await r.json();
-  }catch{lb=null}
-  if(screen==='board')render();
-}
 function setTheme(){document.documentElement.dataset.motion=state.profile.motion?'on':'off'}
 function sound(win=true){if(!state.profile.sound)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='sine';o.frequency.setValueAtTime(win?540:220,audio.currentTime);o.frequency.exponentialRampToValueAtTime(win?840:115,audio.currentTime+.14);g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.19);o.start();o.stop(audio.currentTime+.2)}catch{}}
 function musicStart(){if(mus||!state.profile.music)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});
@@ -200,7 +184,7 @@ function garland(){const cs=['#ff4d6d','#ffc83d','#34d27b','#ff4d6d','#ffc83d','
 function head(title,subtitle='GramUp',back=false){return `<header class="page-head">${back?`<button class="back" data-go="games" aria-label="К играм">${ico('arrow')}</button>`:''}<div><p class="eyebrow">${subtitle}</p><h1>${title}</h1></div></header>`}
 function rule(t){return `<details class="details" open><summary>Правила и расчёт</summary><p>${t}</p></details>`}
 function showModal(title,body){if($('modal').open)$('modal').close();$('modal-content').innerHTML=`<h2 id="modal-title">${title}</h2><div class="mt">${body}</div>`;$('modal').showModal()}
-function go(next,focus=true){if(!screens.includes(next))return;const changed=screen!==next;screen=next;const v=$('view');if(changed){v.classList.add('enter');setTimeout(()=>v.classList.remove('enter'),600)}if(next==='board')lbLoad();if(next==='giveaways')giveawaysLoad();render();if(changed){window.scrollTo(0,0);if(focus)v.focus({preventScroll:true})}}
+function go(next,focus=true){if(!screens.includes(next))return;const changed=screen!==next;screen=next;const v=$('view');if(changed){v.classList.add('enter');setTimeout(()=>v.classList.remove('enter'),600)}render();if(changed){window.scrollTo(0,0);if(focus)v.focus({preventScroll:true})}}
 function render(){const views={games:home,cases:casesPage,case:casePage,crash:crashPage,upgrade:upPage,inventory:invPage,bonuses:bonusPage,giveaways:giveawaysPage,board:boardPage,profile:profilePage};$('view').innerHTML=views[screen]();
  $('nav').innerHTML=NAV.map(([tab,i])=>`<button data-go="${tab}" ${screen===tab||(tab==='games'&&(screen==='case'||Object.hasOwn(gameIcons,screen)))?'aria-current="page"':''}>${ico(i)}<span>${MODES[tab]}</span></button>`).join('');balance();musicBtn();if(screen==='crash')paintCrash();if(screen==='bonuses')tickWheel();if(screen==='case')tickCase()}
 
@@ -347,44 +331,22 @@ function spin(){if(wheelBusy||state.wheelAt>Date.now())return;if(state.items.len
  const d=kind==='coins'?applyDelta(value):0;if(kind==='gift')addGift(value);const text=kind==='gift'?`Подарок на ${starsText(PR[value][1])} в инвентаре.`:d?`Начислено ${starsText(d)}.`:'Бонус не выпал.';state.wheelAt=Date.now()+DAY;log('Бонусное колесо',text,d);save();clearTimeout(wheelAnimTimer);wheelAnimTimer=setTimeout(()=>{wheelBusy=false;result.wheel=text;balance();if(screen==='bonuses'){setMsg(text);tickWheel()}else toast(text);sound(d>0||kind==='gift')},motionOn()?1190:0)}
 function promo(){if(state.codeUsed)return;const c=$('code').value.trim().toUpperCase();if(c!=='LAB100'){toast('Такого кода нет. Попробуй LAB100.');return}const d=applyDelta(100);state.codeUsed=true;log('Промокод','Активирован LAB100',d);update();render();toast(`Промокод: +${starsText(d)}`);sound()}
 
-async function giveawaysLoad(){
-  try{
-    const r=await fetch(API_GIVEAWAYS,{cache:'no-store'});
-    if(!r.ok) throw 0;
-    const d=await r.json();
-    giveawaysList=Array.isArray(d)?d:[];
-  }catch{giveawaysList=[]}
-  giveawaysLoaded=Date.now();
-  if(screen==='giveaways')render();
-}
+/* ===== РОЗЫГРЫШИ (через бота) ===== */
+function giveawaysLoad(){}
 function giveawaysPage(){
-  if(!giveawaysLoaded) giveawaysLoad();
-  const active=giveawaysList.filter(g=>g.status==='active');
   return `${head('Розыгрыши','Призы от админа')}
-  <p class="notice" style="margin-bottom:12px">Розыгрыши создаёт администратор в боте. Нажми «Участвовать» — счётчик обновится.</p>
-  ${active.length ? active.map(g=>{
-    const end = g.end_ts ? new Date(g.end_ts*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'вручную';
-    const joined = state.joined.includes(g.id);
-    return `<section class="panel giveaway">
-      <div class="row spread" style="align-items:flex-start">
-        <div style="flex:1;min-width:0">
-          <h2 style="margin:0 0 4px">${esc(g.title||'Розыгрыш #'+g.id)}</h2>
-          <p class="mini muted">🏆 Победителей: ${g.winners} · ⏰ ${end}</p>
-          <p class="mini accent">👥 Участников: <b>${g.count||0}</b></p>
-        </div>
-      </div>
-      <button class="btn ${joined?'':'mint'} full mt" data-act="gw-join" data-key="${g.id}" ${joined?'disabled':''}>
-        ${joined ? '✅ Вы участвуете' : 'Участвовать'}
-      </button>
-    </section>`;
-  }).join('') : '<div class="panel"><h2>Пока нет розыгрышей</h2><p class="muted">Админ ещё не создал активных. Заходи позже!</p></div>'}`;
+  <section class="panel">
+    <p class="muted">Активные розыгрыши публикуются админом в канале и в чате с ботом.</p>
+    <p class="mini muted mt">Чтобы участвовать — открой пост розыгрыша в боте и нажми «Участвовать». Счётчик обновится сам.</p>
+  </section>`;
 }
 
+/* ===== ЛИДЕРБОРД (через бота /top) ===== */
 function boardPage(){
-  const me={id:state.uid,name:state.profile.name,score:state.balance};
-  let rows=(Array.isArray(lb)?lb.filter(r=>r&&r.id!==state.uid&&Number.isFinite(r.score)):[]).concat(me).sort((a,b)=>b.score-a.score).slice(0,50);
-  const medal=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
-  return `${head('Лидеры','Топ по звёздам')}<section class="panel">${rows.map((r,i)=>`<div class="log ${r.id===state.uid?'me':''}"><b>${medal(i)} ${esc(String(r.name||'Игрок').slice(0,24))}${r.id===state.uid?' (ты)':''}</b><small>Баланс</small><span class="delta gold">${credits(r.score)}</span></div>`).join('')}${lb===null?'<p class="mini error mt">Не удалось загрузить рейтинг.</p>':''}</section>`;
+  return `${head('Лидеры','Топ по звёздам')}
+  <section class="panel">
+    <p class="muted">Полный рейтинг смотри в боте — отправь команду <b>/top</b> или нажми кнопку <b>«🏆 Топ игроков»</b>.</p>
+  </section>`;
 }
 
 function profilePage(){const p=state.profile;return `${head('Профиль','Аккаунт')}<section class="panel"><div class="row" style="flex-wrap:nowrap"><div class="avatar" aria-hidden="true">${esc(Array.from(p.name)[0]?.toUpperCase()||'И')}</div><div class="profile-name"><h2>${esc(p.name)}</h2><span class="mini muted">${TGU?.username?'@'+esc(TGU.username)+' · ':''}ID ${esc(TGU?.id||'—')}</span></div></div></section>
@@ -393,11 +355,10 @@ function profilePage(){const p=state.profile;return `${head('Профиль','А
 
 function canSend(){
  if(!TG||!TG.sendData){toast('Открой приложение внутри Telegram.');return false}
- if(TG.initDataUnsafe?.query_id){toast('Открой кнопкой «🎰 Открыть Mini App» в чате с ботом.');return false}
  return true}
 function sendBot(obj){flush();try{TG.sendData(JSON.stringify(obj));return true}catch{toast('Не удалось отправить.');return false}}
 
-function withdrawDialog(){showModal('Вывести звёзды',`<p class="muted">На балансе: <b class="gold">${credits(state.balance)}</b>. Минимум — ${number(MIN_WD)} ✦.</p><label class="field mt">Сколько вывести, ✦<input id="wd-amt" type="number" inputmode="numeric" min="${MIN_WD}" max="${state.balance}" step="1" placeholder="от ${MIN_WD} до ${number(state.balance)}"></label><button class="btn hot full mt go" data-act="wd-go">Отправить заявку</button><p class="mini muted mt">Сумма списывается сразу. Заявку увидит админ, статус придёт в бота. Если отклонят — звёзды вернутся.</p>`)}
+function withdrawDialog(){showModal('Вывести звёзды',`<p class="muted">На балансе: <b class="gold">${credits(state.balance)}</b>. Минимум — ${number(MIN_WD)} ✦.</p><label class="field mt">Сколько вывести, ✦<input id="wd-amt" type="number" inputmode="numeric" min="${MIN_WD}" max="${state.balance}" step="1" placeholder="от ${MIN_WD} до ${number(state.balance)}"></label><button class="btn hot full mt go" data-act="wd-go">Отправить заявку</button><p class="mini muted mt">Сумма списывается сразу. Заявку увидит админ. Если отклонят — звёзды вернутся.</p>`)}
 function wdGo(){const n=Number($('wd-amt')?.value);
  if(!Number.isSafeInteger(n)||n<MIN_WD){toast(`Минимум — ${MIN_WD} ✦.`);return}
  if(n>state.balance){toast('Не хватает звёзд на балансе.');return}
@@ -420,21 +381,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-go],
   case'up-x':upX=Number(key);upAngle=0;upRes=null;render();break;
   case'upgrade':upgrade();break;case'crash-start':startCrash();break;case'cash':cash();break;case'crash-quick':crashConfig.bet=Number(key);$('crash-bet').value=key;break;case'spin':spin();break;
   case'music':state.profile.music=!state.profile.music;if(!state.profile.music)musicStop();else if(round||upBusy)musicStart();save();musicBtn();break;
-  case'gw-join':{
-    const gid=Number(key);
-    if(!Number.isSafeInteger(gid)) break;
-    if(state.joined.includes(gid)){toast('Вы уже участвуете'); break;}
-    const g=giveawaysList.find(x=>x.id===gid);
-    if(TG && TG.sendData){
-      try{TG.sendData(JSON.stringify({a:'join',gid}))}catch{}
-    }
-    state.joined.push(gid);
-    if(g) g.count=(g.count||0)+1;
-    save();update();render();
-    toast('🎉 Вы участвуете!');
-    setTimeout(()=>giveawaysLoad(),1500);
-    break;
-  }
  }
 });
 document.addEventListener('input',e=>{const {id,value}=e.target;if(id==='crash-bet')crashConfig.bet=value;if(id==='crash-auto')crashConfig.auto=value;if(id==='up-bet'){upBet=Number(value)||0;upRes=null;upRefresh()}});
@@ -445,7 +391,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localS
 addEventListener('pagehide',flush);
 if(state.pending&&Number.isSafeInteger(state.pending.bet)&&state.pending.bet>0)log('Краш','Незавершённый раунд: приложение закрыто.',-state.pending.bet,0,true,false);state.pending=null;
 try{TG?.CloudStorage?.getItem('gu3',(err,v)=>{if(!err&&v&&unpack(v)){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch{}setTheme();render()}})}catch{}
-setTheme();render();setInterval(()=>{if(screen==='bonuses')tickWheel();if(screen==='case')tickCase();if(screen==='giveaways')giveawaysLoad()},15000);
+setTheme();render();
+setInterval(()=>{if(screen==='bonuses')tickWheel();if(screen==='case')tickCase()},1000);
+
+/* При открытии Mini App — отправляем баланс боту один раз (для лидерборда) */
+try{
+  if(TG && TG.sendData){
+    setTimeout(()=>{
+      try{TG.sendData(JSON.stringify({a:'score', name:state.profile.name, score:state.balance}))}catch{}
+    }, 800);
+  }
+}catch{}
 })();
 </script></body></html>
 EOF
