@@ -391,13 +391,6 @@ setTheme();render();
 setInterval(()=>{if(screen==='bonuses')tickWheel();if(screen==='case')tickCase()},1000);
 
 /* Один раз при открытии — отправляем баланс боту для лидерборда */
-try{
-  if(TG && TG.sendData){
-    setTimeout(()=>{
-      try{TG.sendData(JSON.stringify({a:'score', name:state.profile.name, score:state.balance}))}catch{}
-    }, 800);
-  }
-}catch{}
 })();
 </script></body></html>
 EOF
