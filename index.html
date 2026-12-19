@@ -1,4 +1,5 @@
-<!-- language: HTML/JS, file: index.html, target: Telegram Mini App -->
+cat > index.html << 'EOF'
+<!-- language: HTML/JS, file: index.html -->
 <!doctype html>
 <html lang="ru">
 <head>
@@ -150,7 +151,7 @@ const CHIPS=[1.5,2,3,5,10];
 const motionOn=()=>state.profile.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pack(){const g={};state.items.forEach(i=>g[i.gift]=(g[i.gift]||0)+1);const p=state.profile,s=state.stats;return JSON.stringify({t:state.t,b:state.balance,g,w:state.wheelAt,f:state.freeAt,c:+state.codeUsed,u:state.used.slice(-30),s:[s.rounds,s.wins,s.best],n:p.name,m:[+p.music,+p.sound,+p.motion,+p.fast]})}
 function unpack(str){try{const d=JSON.parse(str);if(!d||!(d.t>state.t)||!Number.isSafeInteger(d.b)||d.b<0||d.b>MAX)return false;state.t=d.t;state.balance=d.b;state.items=[];state.next=1;for(const [g,n] of Object.entries(d.g||{}))if(isGift(g))for(let k=0;k<Math.min(Number(n)||0,2000);k++)addGift(g);state.wheelAt=Number(d.w)||0;state.freeAt=Number(d.f)||0;state.codeUsed=!!d.c;if(Array.isArray(d.u))state.used=Array.from(new Set(state.used.concat(d.u.filter(x=>typeof x==='string'&&x.length<=64)))).slice(-50);if(Array.isArray(d.s))state.stats={rounds:d.s[0]|0,wins:d.s[1]|0,best:d.s[2]|0};state.profile.name=String(d.n||state.profile.name).slice(0,24);if(Array.isArray(d.m)){state.profile.music=!!d.m[0];state.profile.sound=!!d.m[1];state.profile.motion=!!d.m[2];state.profile.fast=!!d.m[3]}return true}catch{return false}}
-function flush(){clearTimeout(cloudT);try{TG?.CloudStorage?.setItem('gu3',pack())}catch{}pushScore()}
+function flush(){clearTimeout(cloudT);try{TG?.CloudStorage?.setItem('gu3',pack())}catch{}}
 function save(){state.t=Date.now();try{localStorage.setItem(STORAGE,JSON.stringify(state));storageOK=true}catch{storageOK=false}clearTimeout(cloudT);cloudT=setTimeout(flush,700)}
 function pushScore(){
   if(TG && TG.sendData){
@@ -447,3 +448,4 @@ try{TG?.CloudStorage?.getItem('gu3',(err,v)=>{if(!err&&v&&unpack(v)){try{localSt
 setTheme();render();setInterval(()=>{if(screen==='bonuses')tickWheel();if(screen==='case')tickCase();if(screen==='giveaways')giveawaysLoad()},15000);
 })();
 </script></body></html>
+EOF
