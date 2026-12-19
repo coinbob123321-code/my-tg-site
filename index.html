@@ -331,24 +331,20 @@ function spin(){if(wheelBusy||state.wheelAt>Date.now())return;if(state.items.len
  const d=kind==='coins'?applyDelta(value):0;if(kind==='gift')addGift(value);const text=kind==='gift'?`Подарок на ${starsText(PR[value][1])} в инвентаре.`:d?`Начислено ${starsText(d)}.`:'Бонус не выпал.';state.wheelAt=Date.now()+DAY;log('Бонусное колесо',text,d);save();clearTimeout(wheelAnimTimer);wheelAnimTimer=setTimeout(()=>{wheelBusy=false;result.wheel=text;balance();if(screen==='bonuses'){setMsg(text);tickWheel()}else toast(text);sound(d>0||kind==='gift')},motionOn()?1190:0)}
 function promo(){if(state.codeUsed)return;const c=$('code').value.trim().toUpperCase();if(c!=='LAB100'){toast('Такого кода нет. Попробуй LAB100.');return}const d=applyDelta(100);state.codeUsed=true;log('Промокод','Активирован LAB100',d);update();render();toast(`Промокод: +${starsText(d)}`);sound()}
 
-/* ===== РОЗЫГРЫШИ (через бота) ===== */
-function giveawaysLoad(){}
 function giveawaysPage(){
   return `${head('Розыгрыши','Призы от админа')}
   <section class="panel">
     <p class="muted">Активные розыгрыши публикуются админом в канале и в чате с ботом.</p>
-    <p class="mini muted mt">Чтобы участвовать — открой пост розыгрыша в боте и нажми «Участвовать». Счётчик обновится сам.</p>
+    <p class="mini muted mt">Чтобы участвовать — открой пост розыгрыша в боте и нажми «Участвовать».</p>
   </section>`;
 }
-
-/* ===== ЛИДЕРБОРД (через бота /top) ===== */
 function boardPage(){
   return `${head('Лидеры','Топ по звёздам')}
   <section class="panel">
-    <p class="muted">Полный рейтинг смотри в боте — отправь команду <b>/top</b> или нажми кнопку <b>«🏆 Топ игроков»</b>.</p>
+    <p class="muted">Полный рейтинг — в боте: команда <b>/top</b> или кнопка <b>«🏆 Топ игроков»</b>.</p>
+    <p class="mini muted mt">Твой баланс автоматически отправляется в топ при открытии приложения.</p>
   </section>`;
 }
-
 function profilePage(){const p=state.profile;return `${head('Профиль','Аккаунт')}<section class="panel"><div class="row" style="flex-wrap:nowrap"><div class="avatar" aria-hidden="true">${esc(Array.from(p.name)[0]?.toUpperCase()||'И')}</div><div class="profile-name"><h2>${esc(p.name)}</h2><span class="mini muted">${TGU?.username?'@'+esc(TGU.username)+' · ':''}ID ${esc(TGU?.id||'—')}</span></div></div></section>
 <section class="panel walletcard"><span class="mini muted">Твой баланс</span><div class="big num"><span>✦</span> ${number(state.balance)}</div><div class="row"><button class="btn hot full" data-act="withdraw">Вывести звёзды</button></div></section>
 <section class="panel"><h2>Настройки</h2><form id="profile-form"><label class="field">Отображаемое имя<input maxlength="24" id="nick" value="${esc(p.name)}" autocomplete="off"></label><button class="btn mint full mt">Сохранить имя</button></form><label class="setting"><span><b>Звуки</b><br><span class="mini muted">Сигнал после результата</span></span><input id="sound" type="checkbox" ${p.sound?'checked':''}></label><label class="setting"><span><b>Музыка</b><br><span class="mini muted">В краше и апгрейде</span></span><input id="music" type="checkbox" ${p.music?'checked':''}></label><label class="setting"><span><b>Анимации</b><br><span class="mini muted">Вращение, ракета, переходы</span></span><input id="motion" type="checkbox" ${p.motion?'checked':''}></label></section>`}
@@ -394,7 +390,7 @@ try{TG?.CloudStorage?.getItem('gu3',(err,v)=>{if(!err&&v&&unpack(v)){try{localSt
 setTheme();render();
 setInterval(()=>{if(screen==='bonuses')tickWheel();if(screen==='case')tickCase()},1000);
 
-/* При открытии Mini App — отправляем баланс боту один раз (для лидерборда) */
+/* Один раз при открытии — отправляем баланс боту для лидерборда */
 try{
   if(TG && TG.sendData){
     setTimeout(()=>{
