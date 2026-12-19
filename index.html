@@ -40,7 +40,6 @@ main{padding:14px 16px calc(var(--navh) + 28px + env(safe-area-inset-bottom))}ma
 #view.enter>*{animation:rise .34s both}#view.enter .item{animation:pop .38s both}.reveal{animation:pop .5s both;text-align:center}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-/* ручное меню */
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:var(--shadow);margin-bottom:6px}
 .sheet-head{margin-bottom:12px}
 .sheet-head h1{font-size:24px;line-height:1.15;margin:2px 0 4px}
@@ -96,7 +95,6 @@ main{padding:14px 16px calc(var(--navh) + 28px + env(safe-area-inset-bottom))}ma
 const $ = id => document.getElementById(id);
 const TG = window.Telegram?.WebApp, TGU = TG?.initDataUnsafe?.user;
 try { TG?.ready(); TG?.expand(); TG?.setHeaderColor?.('#112229'); TG?.setBackgroundColor?.('#0d1b22'); } catch {}
-/* ===== API URL ===== */
 const API_BASE = 'https://my-peargram-bot.duckdns.org';
 const API_GIVEAWAYS = API_BASE + '/giveaways';
 const API_LEADERBOARD = API_BASE + '/leaderboard';
@@ -348,7 +346,6 @@ function spin(){if(wheelBusy||state.wheelAt>Date.now())return;if(state.items.len
  const d=kind==='coins'?applyDelta(value):0;if(kind==='gift')addGift(value);const text=kind==='gift'?`Подарок на ${starsText(PR[value][1])} в инвентаре.`:d?`Начислено ${starsText(d)}.`:'Бонус не выпал.';state.wheelAt=Date.now()+DAY;log('Бонусное колесо',text,d);save();clearTimeout(wheelAnimTimer);wheelAnimTimer=setTimeout(()=>{wheelBusy=false;result.wheel=text;balance();if(screen==='bonuses'){setMsg(text);tickWheel()}else toast(text);sound(d>0||kind==='gift')},motionOn()?1190:0)}
 function promo(){if(state.codeUsed)return;const c=$('code').value.trim().toUpperCase();if(c!=='LAB100'){toast('Такого кода нет. Попробуй LAB100.');return}const d=applyDelta(100);state.codeUsed=true;log('Промокод','Активирован LAB100',d);update();render();toast(`Промокод: +${starsText(d)}`);sound()}
 
-/* ===== РОЗЫГРЫШИ ===== */
 async function giveawaysLoad(){
   try{
     const r=await fetch(API_GIVEAWAYS,{cache:'no-store'});
